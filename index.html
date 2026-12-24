@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kas Poktan Usaha Maju</title>
-<style>html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0a4a32}iframe{display:block;width:100%;height:100%;border:0}
 #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#158a5c,#0a4a32);color:#fff;font-family:system-ui,sans-serif;transition:opacity .6s,visibility .6s}
 #splash.hilang{opacity:0;visibility:hidden}
 .logo{font-size:64px;width:120px;height:120px;line-height:120px;border-radius:50%;background:#f2bd27;animation:muncul .8s ease-out}
@@ -33,14 +33,19 @@ h1{margin:4px 0;font-size:30px;animation:muncul 1s ease-out}
   var jam = new Date().getHours();
   var waktu = jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam';
   document.getElementById('sapa').textContent = 'Selamat ' + waktu + ', Bapak/Ibu';
-  // Splash tampil minimal 3 detik, paling lama 8 detik
+  // Splash baru ditutup setelah aplikasi mengirim tanda siap tampil
   var splash = document.getElementById('splash');
-  var tutup = function () { splash.classList.add('hilang'); };
-  var mulai = Date.now();
-  document.querySelector('iframe').addEventListener('load', function () {
-    setTimeout(tutup, Math.max(0, 3000 - (Date.now() - mulai)));
-  });
-  setTimeout(tutup, 8000);
+  var mulai = Date.now(), selesai = false;
+  function tutup() {
+    if (selesai) return;
+    selesai = true;
+    setTimeout(function () {
+      splash.classList.add('hilang');
+      setTimeout(function () { splash.remove(); }, 700);
+    }, Math.max(0, 2000 - (Date.now() - mulai)));
+  }
+  window.addEventListener('message', function (e) { if (e.data === 'poktan-siap') tutup(); });
+  setTimeout(tutup, 20000); // cadangan jika tanda tidak sampai
 </script>
 </body>
 </html>
