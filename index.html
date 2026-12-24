@@ -4,10 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kas Poktan Usaha Maju</title>
-<style>html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#158a5c,#0a4a32);color:#fff;font-family:system-ui,sans-serif;transition:opacity .6s,visibility .6s}
+#splash.hilang{opacity:0;visibility:hidden}
+.logo{font-size:64px;width:120px;height:120px;line-height:120px;border-radius:50%;background:#f2bd27;animation:muncul .8s ease-out}
+#splash p{margin:6px 0;animation:muncul 1s ease-out}
+#sapa{color:#ffd65c;font-size:20px;font-weight:700;margin-top:22px!important}
+h1{margin:4px 0;font-size:30px;animation:muncul 1s ease-out}
+.garis{width:180px;height:6px;border-radius:6px;background:#fff3;margin-top:28px;overflow:hidden}
+.garis i{display:block;height:100%;width:40%;background:#f2bd27;border-radius:6px;animation:jalan 1.2s ease-in-out infinite}
+@keyframes muncul{from{opacity:0;transform:translateY(20px)}}
+@keyframes jalan{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+</style>
 </head>
 <body>
+<div id="splash" role="status">
+  <div class="logo" aria-hidden="true">🌾</div>
+  <p id="sapa">Selamat datang</p>
+  <h1>Kelompok Tani<br>Usaha Maju</h1>
+  <p>Dusun Mangen, Baleharjo, Sukodono, Sragen</p>
+  <p><i>Bersama bertani, maju bersama</i></p>
+  <div class="garis"><i></i></div>
+</div>
 <!-- Ganti src dengan URL /exec dari Apps Script Anda -->
 <iframe title="Kas Poktan Usaha Maju" src="https://script.google.com/macros/s/AKfycbwQonMDrqjkl5kM-C9dkP6loSqdjo2JKlcFRBRmX4wVpRf36PTcgpQeyl3dN7jWhX3SOQ/exec"></iframe>
+<script>
+  var jam = new Date().getHours();
+  var waktu = jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam';
+  document.getElementById('sapa').textContent = 'Selamat ' + waktu + ', Bapak/Ibu';
+  // Splash tampil minimal 3 detik, paling lama 8 detik
+  var splash = document.getElementById('splash');
+  var tutup = function () { splash.classList.add('hilang'); };
+  var mulai = Date.now();
+  document.querySelector('iframe').addEventListener('load', function () {
+    setTimeout(tutup, Math.max(0, 3000 - (Date.now() - mulai)));
+  });
+  setTimeout(tutup, 8000);
+</script>
 </body>
 </html>
