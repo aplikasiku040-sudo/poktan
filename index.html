@@ -3,51 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kas Poktan Usaha Maju</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#0a4a32}iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
-#splash{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#158a5c,#0a4a32);color:#fff;font-family:system-ui,sans-serif;transition:opacity .6s,visibility .6s}
-#splash.hilang{opacity:0;pointer-events:none}
-.logo{font-size:64px;width:120px;height:120px;line-height:120px;border-radius:50%;background:#f2bd27;animation:muncul .8s ease-out}
-#splash p{margin:6px 0;animation:muncul 1s ease-out}
-h1{margin:22px 0 4px;font-size:30px;animation:muncul 1s ease-out}
-.garis{width:180px;height:6px;border-radius:6px;background:#fff3;margin-top:28px;overflow:hidden}
-.garis i{display:block;height:100%;width:40%;background:#f2bd27;border-radius:6px;animation:jalan 1.2s ease-in-out infinite}
-@keyframes muncul{from{opacity:0;transform:translateY(20px)}}
-@keyframes jalan{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
-</style>
+<title>Kas Poktan</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#eef5ea}iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}</style>
 </head>
 <body>
-<div id="splash" role="status">
-  <div class="logo" aria-hidden="true">🌾</div>
-  <h1>Kelompok Tani<br>Usaha Maju</h1>
-  <p>Dusun Mangen, Baleharjo, Sukodono, Sragen</p>
-  <p><i>Bersama bertani, maju bersama</i></p>
-  <div class="garis"><i></i></div>
-</div>
 <!-- Ganti src dengan URL /exec dari Apps Script Anda -->
-<iframe id="app" title="Kas Poktan" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<iframe id="app" title="Kas Poktan" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade" src="https://script.google.com/macros/s/AKfycbwQonMDrqjkl5kM-C9dkP6loSqdjo2JKlcFRBRmX4wVpRf36PTcgpQeyl3dN7jWhX3SOQ/exec"></iframe>
 <script>
-  // Splash ditutup saat aplikasi siap, lalu dihapus dari halaman
-  var splash = document.getElementById('splash');
-  var app = document.getElementById('app');
-  var mulai = Date.now(), selesai = false;
-  function tutup() {
-    if (selesai) return;
-    selesai = true;
-    setTimeout(function () {
-      splash.classList.add('hilang');
-      setTimeout(function () { splash.remove(); }, 1000);
-    }, Math.max(0, 1600 - (Date.now() - mulai)));
-  }
+  // Setelah keyboard ditutup, kembalikan posisi halaman agar sentuhan pas
   window.addEventListener('message', function (e) {
-    if (e.data === 'poktan-siap') tutup();
-    // Setelah keyboard ditutup, kembalikan posisi halaman agar sentuhan pas
     if (e.data === 'poktan-gulir') setTimeout(function () { window.scrollTo(0, 0); }, 300);
   });
-  app.onload = function () { setTimeout(tutup, 4000); };
-  app.src = 'https://script.google.com/macros/s/AKfycbwQonMDrqjkl5kM-C9dkP6loSqdjo2JKlcFRBRmX4wVpRf36PTcgpQeyl3dN7jWhX3SOQ/exec';
-  setTimeout(tutup, 14000);
 </script>
 </body>
 </html>
