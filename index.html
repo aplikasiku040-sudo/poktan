@@ -40,7 +40,11 @@ h1{margin:22px 0 4px;font-size:30px;animation:muncul 1s ease-out}
       setTimeout(function () { splash.remove(); }, 1000);
     }, Math.max(0, 1600 - (Date.now() - mulai)));
   }
-  window.addEventListener('message', function (e) { if (e.data === 'poktan-siap') tutup(); });
+  window.addEventListener('message', function (e) {
+    if (e.data === 'poktan-siap') tutup();
+    // Setelah keyboard ditutup, kembalikan posisi halaman agar sentuhan pas
+    if (e.data === 'poktan-gulir') setTimeout(function () { window.scrollTo(0, 0); }, 300);
+  });
   app.onload = function () { setTimeout(tutup, 4000); };
   app.src = 'https://script.google.com/macros/s/AKfycbwQonMDrqjkl5kM-C9dkP6loSqdjo2JKlcFRBRmX4wVpRf36PTcgpQeyl3dN7jWhX3SOQ/exec';
   setTimeout(tutup, 14000);
