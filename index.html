@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kas Poktan Usaha Maju</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#0a4a32}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
-#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#158a5c,#0a4a32);color:#fff;font-family:system-ui,sans-serif;transition:opacity .6s,visibility .6s}
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0a4a32}iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
+#splash{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#158a5c,#0a4a32);color:#fff;font-family:system-ui,sans-serif;transition:opacity .6s,visibility .6s}
 #splash.hilang{opacity:0;pointer-events:none}
 .logo{font-size:64px;width:120px;height:120px;line-height:120px;border-radius:50%;background:#f2bd27;animation:muncul .8s ease-out}
 #splash p{margin:6px 0;animation:muncul 1s ease-out}
-#sapa{color:#ffd65c;font-size:20px;font-weight:700;margin-top:22px!important}
-h1{margin:4px 0;font-size:30px;animation:muncul 1s ease-out}
+h1{margin:22px 0 4px;font-size:30px;animation:muncul 1s ease-out}
 .garis{width:180px;height:6px;border-radius:6px;background:#fff3;margin-top:28px;overflow:hidden}
 .garis i{display:block;height:100%;width:40%;background:#f2bd27;border-radius:6px;animation:jalan 1.2s ease-in-out infinite}
 @keyframes muncul{from{opacity:0;transform:translateY(20px)}}
@@ -21,7 +20,6 @@ h1{margin:4px 0;font-size:30px;animation:muncul 1s ease-out}
 <body>
 <div id="splash" role="status">
   <div class="logo" aria-hidden="true">🌾</div>
-  <p id="sapa">Selamat datang</p>
   <h1>Kelompok Tani<br>Usaha Maju</h1>
   <p>Dusun Mangen, Baleharjo, Sukodono, Sragen</p>
   <p><i>Bersama bertani, maju bersama</i></p>
@@ -30,9 +28,6 @@ h1{margin:4px 0;font-size:30px;animation:muncul 1s ease-out}
 <!-- Ganti src dengan URL /exec dari Apps Script Anda -->
 <iframe id="app" title="Kas Poktan" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
 <script>
-  var jam = new Date().getHours();
-  var waktu = jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam';
-  document.getElementById('sapa').textContent = 'Selamat ' + waktu + ', Bapak/Ibu';
   // Splash ditutup saat aplikasi siap, lalu dihapus dari halaman
   var splash = document.getElementById('splash');
   var app = document.getElementById('app');
