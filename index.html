@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kas Poktan Usaha Maju</title>
+<title>Kas Poktan</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef5ea;--card:#fff;--ink:#12261d;--mut:#557064;--line:#d5e3d5;--g:#0f6b47;--gold:#f2bd27;--red:#b3341f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -46,7 +46,7 @@ html{color-scheme:only light}
 .lap table{width:100%;border-collapse:collapse}.lap th,.lap td{border:1px solid var(--line);padding:5px 7px}.lap th{background:var(--bg)}.lap .a{text-align:right;white-space:nowrap}.lap .ttd td{border:0;text-align:center}
 #status{display:none}
 .kat{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:600}.kat.beli{background:#fde3dd;color:#99290f}.kat.jual{background:#d6f0de;color:#0f5c3a}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
 .tabs button{padding:10px 2px;font-size:.85rem}.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .panel{display:none}.panel.on{display:block}
 button{touch-action:manipulation}#bar{z-index:8}nav{z-index:9}.tirai{z-index:20}
@@ -93,24 +93,31 @@ body.buka #hpLembar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position
 @keyframes muncul{from{opacity:0;transform:translateY(20px)}}
 @keyframes jalan{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.tabs button{font-size:.75rem!important}.umum{background:#fff6d6;border-color:var(--gold)}.tipis{border-color:var(--red)}
+#stok .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.grafik{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;height:140px;margin-bottom:8px}
+.grafik div{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:end;gap:1px}
+.grafik span{background:#d9694f;border-radius:3px 3px 0 0}.grafik span+span,.leg.j{background:var(--g)}
+.grafik small{grid-column:1/-1;text-align:center;font-size:.6rem}.leg{display:inline-block;width:10px;height:10px;background:#d9694f}
 </style></head><body class="keluar">
 <div id="splash" role="status">
   <div class="logo" aria-hidden="true">🌾</div>
   <p id="splashSapa">Selamat datang</p>
-  <h1>Kelompok Tani<br>Usaha Maju</h1>
-  <p>Dusun Mangen, Baleharjo, Sukodono, Sragen</p>
+  <h1>Kelompok Tani</h1>
+  <p id="splashAlamat"></p>
   <p><i>Bersama bertani, maju bersama</i></p>
   <div class="garis"><i></i></div>
 </div>
 <!-- Ganti src dengan URL /exec dari Apps Script Anda -->
-<div id="bar"><button id="ham" aria-label="Buka atau tutup menu">☰</button><b><span id="namaApp">Kas Poktan</span> <small>v4</small></b><button class="auth">Masuk</button></div><main>
+<div id="bar"><button id="ham" aria-label="Buka atau tutup menu">☰</button><b><span id="namaApp">Kas Poktan</span></b><button class="auth">Masuk</button></div><main>
 <header><div><small id="alamat"></small></div><select id="th" aria-label="Tahun buku"><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></header>
 <small id="status"></small>
 
 
 
-<section id="r" class="on"><div class="box" id="sapa"></div><div class="hero"><small>Kas tersedia</small><b id="berjalan"></b><small id="awal"></small></div>
-<div class="grid" id="stat"></div><h2>Sisa stok</h2><div class="box" id="stok"></div></section>
+<section id="r" class="on"><div class="box" id="sapa"></div><div id="umum"></div><h2>Harga dan stok pupuk</h2><div id="stok"></div><div class="hero"><small>Kas tersedia</small><b id="berjalan"></b><small id="awal"></small></div>
+<div class="grid" id="stat"></div><div id="lanjut"></div></section>
 
 <section id="f"><h2 id="judul">Tambah transaksi</h2><form class="box" id="form" novalidate>
 <label>Jenis<select id="jenis" style="display:block;width:100%"><option value="keluar">Dana keluar (beli barang)</option><option value="masuk">Dana masuk (jual barang)</option></select></label>
@@ -123,7 +130,7 @@ body.buka #hpLembar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position
 
 <section id="l"><button class="main" id="cetak" style="margin:0 0 10px">Cetak PDF</button><div class="box lap" id="lap"></div></section>
 
-<section id="p"><h2>Pengaturan</h2><div class="tabs" id="tabs"><button type="button" data-p="1" class=on>Identitas</button><button type="button" data-p="2">Keuangan</button><button type="button" data-p="3">Bagi laba</button><button type="button" data-p="4">Akun</button></div>
+<section id="p"><h2>Pengaturan</h2><div class="tabs" id="tabs"><button type="button" data-p="1" class=on>Identitas</button><button type="button" data-p="2">Keuangan</button><button type="button" data-p="3">Bagi laba</button><button type="button" data-p="4">Akun</button><button type="button" data-p="5">Beranda</button></div>
 <div class="box" id="boxSet"><div class="panel on" data-p="1">
 <label>Nama kelompok tani<input id="s_nama" maxlength="120"></label>
 <label>Alamat<input id="s_alamat" maxlength="120"></label>
@@ -140,7 +147,7 @@ body.buka #hpLembar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position
 <label>Anggota<input id="pr2" inputmode="decimal"></label>
 <label>Tambah modal<input id="pr3" inputmode="decimal"></label>
 <p id="prTotal"></p>
-</div><button class="main" id="set">Simpan pengaturan</button></div>
+</div><div class="panel" data-p="5"><label>Pengumuman pengurus<textarea id="umumIsi" rows="3" maxlength="600"></textarea></label><p><b>Harga jual per sak (Rp)</b><br><small>Kosongkan untuk memakai harga penjualan terakhir.</small></p><label>Urea<input id="hj0" inputmode="numeric"></label><label>Phonska<input id="hj1" inputmode="numeric"></label><label>Phonska+<input id="hj2" inputmode="numeric"></label><label>ZA<input id="hj3" inputmode="numeric"></label><label>SP<input id="hj4" inputmode="numeric"></label><label>TSP<input id="hj5" inputmode="numeric"></label><label>Organik<input id="hj6" inputmode="numeric"></label></div><button class="main" id="set">Simpan pengaturan</button></div>
 <div class="panel" data-p="4"><div class="box"><b>Ganti password</b><label>Password lama<input id="lama" type="password"></label><label>Password baru (minimal 6 karakter)<input id="baru" type="password" autocomplete="new-password"></label><label>Ulangi password baru<input id="ulang" type="password" autocomplete="new-password"></label><button class="main" id="ganti">Ganti password</button></div>
 <button id="csv">Unduh data (CSV, bisa dibuka di Excel)</button></div>
 </section>
@@ -206,14 +213,34 @@ function hitung(y){
  return{pr:persen(y),awal,list,beli,jual,kotor,bersih,penjual,pengurus,anggota,tambah,sewa,sesuai,nilaiStok,stok:semua.stok,kurang:semua.kurang,
   kasAwal:awal-stokAwal,kas:awal-stokAwal+jual-beli-sewa-sesuai,akhir:awal+(bersih<0?bersih:tambah)-sewa};
 }
+function hargaJual(n,s){
+ const m=(cfg.harga||{})[n];if(s==='sak'&&m)return m;
+ let akhir=0;[...trx].sort((a,b)=>a.tgl.localeCompare(b.tgl)).forEach(t=>{if(t.jenis==='masuk')t.items.forEach(i=>{if(i.n===n&&i.s===s)akhir=i.h})});
+ return akhir;
+}
+function berandaTambahan(y,h,per){
+ $('umum').innerHTML=cfg.umum?`<div class="box umum"><b>📢 Pengumuman pengurus</b><br>${esc(cfg.umum).replace(/\n/g,'<br>')}</div>`:'';
+ const pupuk=Object.entries(h.stok).map(([k,x])=>{const [,n,s]=k.match(/^(.*) \((.*)\)$/),q=+x.q.toFixed(2),hj=hargaJual(n,s);
+  return `<div class="box${q<=10?' tipis':''}"><b>${esc(n)}</b><br><span>${q>0?'Tersedia '+q+' '+esc(s):'Habis'}</span><br><small>${hj?rp(hj)+' / '+esc(s):'Harga belum ada'}</small>${q>0&&q<=10?'<br><small class="del">Tinggal sedikit</small>':''}</div>`}).join('');
+ $('stok').innerHTML=(h.kurang.length?'<p class="del">Ada penjualan melebihi stok, periksa data pembelian.</p>':'')+(pupuk?'<div class="grid">'+pupuk+'</div>':'<div class="box">Belum ada stok pupuk.</div>');
+ const bln=Array.from({length:12},()=>[0,0]);
+ h.list.forEach(({t})=>bln[+t.tgl.slice(5,7)-1][t.jenis==='masuk'?1:0]+=jumlah(t));
+ const maks=Math.max(1,...bln.flat()),nama=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+ const grafik=bln.map(([a,b],i)=>`<div><span title="Pembelian ${rp(a)}" style="height:${a/maks*100}%"></span><span title="Penjualan ${rp(b)}" style="height:${b/maks*100}%"></span><small>${nama[i]}</small></div>`).join('');
+ const baru=h.list.slice(-5).reverse().map(({t})=>row(`${esc(t.tgl.split('-').reverse().join('/'))} <span class="kat ${t.jenis==='masuk'?'jual':'beli'}">${t.jenis==='masuk'?'Penjualan':'Pembelian'}</span>`,t.items.map(i=>esc(i.n+' '+i.q+' '+i.s)).join(', '))).join('');
+ $('lanjut').innerHTML=`<h2>Perkiraan bagian anggota</h2><div class="box">${row('Simpanan Rp 50.000',rp(per))}${row('Simpanan Rp 100.000',rp(per*2))}<small>Sementara, bisa berubah sampai tutup buku ${y}.</small></div>
+<h2>Pembelian dan penjualan ${y}</h2><div class="box"><div class="grafik">${grafik}</div><small><i class="leg"></i> Pembelian <i class="leg j"></i> Penjualan. Tertinggi ${rp(maks>1?maks:0)}</small></div>
+<h2>Transaksi terakhir</h2><div class="box">${baru||'Belum ada transaksi.'}</div>`;
+}
 function render(){
+ if(cfg.nama){document.title='Kas Poktan '+cfg.nama;const j=document.querySelector('#splash h1'),al=$('splashAlamat');if(j)j.innerHTML='Kelompok Tani<br>'+esc(cfg.nama);if(al)al.textContent=info('alamat')}
  $('alamat').textContent=info('alamat');$('merek').textContent=info('nama');$('namaApp').textContent='Kas Poktan '+info('nama');
  const y=+$('th').value,h=hitung(y),per=cfg.angg?h.anggota/cfg.angg:0;
  $('berjalan').textContent=rp(h.kas);
  $('awal').textContent='Modal awal '+y+': '+rp(h.awal)+' (kas sebelum pembagian laba)';
  $('stat').innerHTML=[['Dana keluar',h.beli],['Dana masuk',h.jual],['Nilai stok',h.nilaiStok],['Laba bersih',h.bersih]].map(([a,b])=>`<div class="box"><small>${a}</small><br><b>${rp(b)}</b></div>`).join('');
  const sisa=Object.entries(h.stok).filter(([,x])=>x.q>0).map(([k,x])=>row(esc(k),+x.q.toFixed(2))).join('');
- $('stok').innerHTML=(h.kurang.length?`<p class="del">Penjualan melebihi stok: ${esc(h.kurang.join('; '))}. Periksa data pembelian.</p>`:'')+(sisa||'Tidak ada sisa barang.');
+ berandaTambahan(y,h,per);
  const kini=new Date(),jam=kini.getHours(),isiStok=Object.entries(h.stok).filter(([,x])=>x.q>0).map(([k,x])=>esc(k)+' '+(+x.q.toFixed(2))).join(', ');
  $('sapa').innerHTML=`<small>${kini.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small><br><b>Selamat ${jam<11?'pagi':jam<15?'siang':jam<18?'sore':'malam'}, Bapak/Ibu anggota Kelompok Tani ${esc(info('nama'))}.</b><p style="margin:6px 0 0">Berikut kabar usaha pupuk kita untuk tahun buku ${y}. Kas tersedia <b>${rp(h.kas)}</b>. Pembelian pupuk ${rp(h.beli)} dan penjualan ${rp(h.jual)}. Laba bersih sementara <b>${rp(h.bersih)}</b>. ${isiStok?'Sisa stok: '+isiStok+', senilai '+rp(h.nilaiStok)+'.':'Saat ini tidak ada sisa stok.'}</p>`;
  if(ready)$('lap').innerHTML=laporan(y).split('<body>')[1].split('</body>')[0];
@@ -224,7 +251,7 @@ function render(){
 }
 const AWALAN={nama:'Usaha Maju',alamat:'Dusun Mangen, Desa Baleharjo, Kec. Sukodono, Kab. Sragen',ketua:'Jumali',sekretaris:'Riyadi',bendahara:'Suwarji'};
 const info=k=>cfg[k]||AWALAN[k];
-function isiCfg(){persen(+$('th').value).forEach((v,i)=>$('pr'+i).value=String(v).replace('.',','));totalPersen();Object.keys(AWALAN).forEach(k=>$('s_'+k).value=info(k));const s=cfg.th[$('th').value]||{};$('modal').value=cfg.modal.toLocaleString('id-ID');$('angg').value=cfg.angg;$('sesuai').value=s.sesuai||'';$('sewa').value=s.sewa||''}
+function isiCfg(){$('umumIsi').value=cfg.umum||'';BARANG.forEach((n,i)=>$('hj'+i).value=((cfg.harga||{})[n]||'').toLocaleString('id-ID'));persen(+$('th').value).forEach((v,i)=>$('pr'+i).value=String(v).replace('.',','));totalPersen();Object.keys(AWALAN).forEach(k=>$('s_'+k).value=info(k));const s=cfg.th[$('th').value]||{};$('modal').value=cfg.modal.toLocaleString('id-ID');$('angg').value=cfg.angg;$('sesuai').value=s.sesuai||'';$('sewa').value=s.sewa||''}
 const SATUAN=['sak','kg','kwintal','ton','liter','botol','bungkus'];
 const opsi=(a,p)=>a.map(b=>`<option${b===p?' selected':''}>${b}</option>`).join('');
 function bacaItems(){return [...$('items').children].map(d=>{const [n,s]=d.querySelectorAll('select'),[q,h]=d.querySelectorAll('input');return{n:n.value,s:s.value,q:angka(q.value),h:angka(h.value)}})}
@@ -302,7 +329,7 @@ $('list').onclick=async e=>{const b=e.target,id=b.dataset.e||b.dataset.x,t=trx.f
 $('tabs').onclick=e=>{const n=e.target.dataset.p;if(!n)return;
  document.querySelectorAll('#tabs button,.panel').forEach(x=>x.classList.toggle('on',x.dataset.p===n));
  $('boxSet').style.display=n==='4'?'none':'';scrollTo(0,0)};
-$('set').onclick=async()=>{if(totalPersen()!==100)return toast('Jumlah persentase pembagian laba harus 100%.');const n={...Object.fromEntries(Object.keys(AWALAN).map(k=>[k,$('s_'+k).value.trim()])),modal:num('modal'),angg:num('angg'),th:{...cfg.th,[$('th').value]:{sesuai:num('sesuai'),sewa:num('sewa'),persen:isiPersen()}}};
+$('set').onclick=async()=>{if(totalPersen()!==100)return toast('Jumlah persentase pembagian laba harus 100%.');const n={...Object.fromEntries(Object.keys(AWALAN).map(k=>[k,$('s_'+k).value.trim()])),umum:$('umumIsi').value.trim(),harga:Object.fromEntries(BARANG.map((n,i)=>[n,num('hj'+i)])),modal:num('modal'),angg:num('angg'),th:{...cfg.th,[$('th').value]:{sesuai:num('sesuai'),sewa:num('sewa'),persen:isiPersen()}}};
  if(await tulis('atur',n)){toast('Pengaturan disimpan')}};
 $('csv').onclick=async()=>{const y=$('th').value,h=hitung(+y);
  let kas=h.kasAwal;const baris=[];
