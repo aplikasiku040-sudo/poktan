@@ -100,6 +100,7 @@ textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);borde
 .grafik div{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:end;gap:1px}
 .grafik span{background:#d9694f;border-radius:3px 3px 0 0}.grafik span+span,.leg.j{background:var(--g)}
 .grafik small{grid-column:1/-1;text-align:center;font-size:.6rem}.leg{display:inline-block;width:10px;height:10px;background:#d9694f}
+.item>button{display:none}.item output{grid-column:1/-1}
 </style></head><body class="keluar">
 <div id="splash" role="status">
   <div class="logo" aria-hidden="true">🌾</div>
@@ -122,7 +123,7 @@ textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);borde
 <section id="f"><h2 id="judul">Tambah transaksi</h2><form class="box" id="form" novalidate>
 <label>Jenis<select id="jenis" style="display:block;width:100%"><option value="keluar">Dana keluar (beli barang)</option><option value="masuk">Dana masuk (jual barang)</option></select></label>
 <label>Tanggal<input type="date" id="tgl"></label>
-<label>Barang, volume, satuan, harga satuan</label><div id="items"></div><button type="button" id="plus">+ Tambah barang</button>
+<label>Barang, volume, satuan, harga satuan</label><div id="items"></div>
 <p>Total: <b id="total">Rp 0</b></p>
 <button class="main" id="simpan">Simpan transaksi</button><button type="button" id="batal" style="width:100%;margin-top:8px">Kosongkan</button></form></section>
 
@@ -155,6 +156,7 @@ textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);borde
 <div class="tirai" id="muat" role="status"><div class="box"><div class="putar"></div><b id="muatTeks"></b></div></div>
 <div class="tirai" id="tanya" role="dialog" aria-modal="true" aria-label="Konfirmasi keluar"><div class="box"><b>Yakin ingin keluar?</b><button class="main" id="ya">Ya, keluar</button><button id="tidak" style="width:100%;margin-top:8px">Tidak</button></div></div>
 <div class="tirai" id="kunci" role="dialog" aria-modal="true" aria-label="Password pengurus"><div class="box"><label>Password pengurus<input id="pin" type="password" autocomplete="current-password"></label><button class="main" id="buka">Lanjut</button><button id="tutupKunci" style="width:100%;margin-top:8px">Batal</button></div></div>
+<div class="tirai" id="yakin" role="alertdialog" aria-modal="true" aria-label="Peringatan"><div class="box"><div style="font-size:2.4rem">⚠️</div><b id="yakinTeks"></b><button type="button" class="main" id="yakinYa"></button><button type="button" id="yakinTidak" style="width:100%;margin-top:8px">Tidak</button></div></div>
 <div id="msg" role="status"></div>
 <nav><div class="merek" id="merek"></div><button data-t="r" class="on">Beranda</button><button id="menu">☰ Menu</button><div id="sub"><button data-t="f">Tambah Transaksi</button><button data-t="d">Rekap Transaksi</button><button data-t="l">Laporan</button><button data-t="p">Pengaturan</button></div><button class="auth">Masuk</button></nav>
 <div id="hpLatar" onclick="hpTutup()"></div>
@@ -273,7 +275,7 @@ function totalkan(){
  $('total').textContent=rp(jumlah({items:bacaItems()}));$('simpan').disabled=lebih;
 }
 function addItem(i={n:'Urea',s:'sak'}){const d=document.createElement('div');d.className='item';d.innerHTML=`<select aria-label="Barang">${opsi(BARANG,i.n)}</select><select aria-label="Satuan">${opsi(SATUAN,i.s)}</select><input inputmode="decimal" placeholder="Volume" aria-label="Volume"><input inputmode="numeric" placeholder="Harga satuan" aria-label="Harga satuan"><output></output><button type="button">Buang</button>`;const [q,h]=d.querySelectorAll('input');q.value=i.q?String(i.q).replace('.',','):'';h.value=i.h?i.h.toLocaleString('id-ID'):'';h.oninput=()=>h.value=h.value?Number(h.value.replace(/\D/g,'')).toLocaleString('id-ID'):'';d.querySelector('button').onclick=()=>{d.remove();totalkan()};$('items').append(d);totalkan()}
-function reset(){edit=null;$('form').reset();$('items').innerHTML='';addItem();$('judul').textContent='Tambah transaksi'}
+function reset(){$('batal').textContent='Kosongkan';edit=null;$('form').reset();$('items').innerHTML='';addItem();$('judul').textContent='Tambah transaksi'}
 function tab(t){const hb=document.getElementById('hpBeranda');if(hb)hb.classList.toggle('on',t==='r');document.querySelectorAll('section,nav button').forEach(e=>e.classList.toggle('on',e.id===t||e.dataset.t===t));scrollTo(0,0);const m=document.querySelector('main');if(m)m.scrollTop=0}
 // Alamat Apps Script (penyimpanan data)
 const API='https://script.google.com/macros/s/AKfycbwQonMDrqjkl5kM-C9dkP6loSqdjo2JKlcFRBRmX4wVpRf36PTcgpQeyl3dN7jWhX3SOQ/exec';
@@ -305,7 +307,7 @@ $('ganti').onclick=async()=>{const baru=$('baru').value;
  if($('lama').value!==pin)return toast('Password lama salah.');
  if(baru.length<6||baru!==$('ulang').value)return toast('Password baru minimal 6 karakter dan harus sama.');
  try{await server('sandi',baru);pin=baru;['lama','baru','ulang'].forEach(i=>$(i).value='');toast('Password diganti')}catch(e){toast('Gagal: '+e.message)}};
-$('plus').onclick=()=>addItem();$('batal').onclick=reset;
+$('batal').onclick=()=>{const ubah=edit;reset();if(ubah)tab('d')};
 $('th').onchange=()=>{isiCfg();render()};
 $('modal').oninput=()=>$('modal').value=$('modal').value?num('modal').toLocaleString('id-ID'):'';
 $('items').addEventListener('input',totalkan);
@@ -320,10 +322,18 @@ $('form').onsubmit=async e=>{e.preventDefault();
  if(await tulis('simpan',{...t,id})){reset();$('th').value=t.tgl.slice(0,4);isiCfg();render();tab('d');toast('Transaksi disimpan')}
  $('simpan').disabled=false;
 };
-$('list').onclick=async e=>{const b=e.target,id=b.dataset.e||b.dataset.x,t=trx.find(x=>x.id===id);if(!t)return;
- if(b.dataset.e){reset();edit=id;$('judul').textContent='Ubah transaksi';$('tgl').value=t.tgl;$('jenis').value=t.jenis;$('items').innerHTML='';t.items.forEach(addItem);tab('f');return}
- if(b.textContent==='Hapus'){b.textContent='Tekan lagi untuk hapus';setTimeout(()=>b.textContent='Hapus',3000);return}
- if(await tulis('hapus',id))toast('Transaksi dihapus');
+function konfirmasi(teks,tombol,lanjut){
+ $('yakinTeks').textContent=teks;$('yakinYa').textContent=tombol;$('yakin').style.display='flex';
+ $('yakinYa').onclick=()=>{$('yakin').style.display='none';lanjut()};
+ $('yakinTidak').onclick=()=>$('yakin').style.display='none';
+}
+function mulaiUbah(t){
+ reset();edit=t.id;$('judul').textContent='Ubah transaksi';$('batal').textContent='Batal ubah';$('tgl').value=t.tgl;$('jenis').value=t.jenis;$('items').innerHTML='';t.items.forEach(x=>addItem(x));tab('f');
+}
+$('list').onclick=e=>{const b=e.target,id=b.dataset.e||b.dataset.x,t=trx.find(x=>x.id===id);if(!t)return;
+ const info=(t.jenis==='masuk'?'Penjualan ':'Pembelian ')+t.tgl.split('-').reverse().join('/')+', '+barang(t);
+ if(b.dataset.e)return konfirmasi('Ubah data ini? '+info,'Ya, ubah',()=>mulaiUbah(t));
+ konfirmasi('Hapus data ini? '+info+'. Data yang dihapus tidak bisa dikembalikan.','Ya, hapus',async()=>{if(await tulis('hapus',id))toast('Transaksi dihapus')});
 };
 [0,1,2,3].forEach(i=>$('pr'+i).oninput=totalPersen);
 $('tabs').onclick=e=>{const n=e.target.dataset.p;if(!n)return;
