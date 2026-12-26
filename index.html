@@ -103,6 +103,10 @@ textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);borde
 .item>button{display:none}.item output{grid-column:1/-1}
 #kirim,#tarik{display:none;position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:30;background:var(--ink);color:#fff;padding:6px 14px;border-radius:20px;font-size:.85rem;white-space:nowrap}
 #tarik{top:104px;background:var(--g)}
+.jenis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jenis button{min-height:64px;border:2px solid;font-weight:800}.jenis small{display:block;color:inherit;font-weight:600}
+.jenis [data-j=keluar]{color:#99290f;border-color:#c0452b;background:#fde9e4}.jenis [data-j=masuk]{color:#0f5c3a;border-color:#0f6b47;background:#e2f4e8}
+.jenis [data-j=keluar].on{background:#c0452b;color:#fff}.jenis [data-j=masuk].on{background:#0f6b47;color:#fff}
 </style></head><body class="keluar">
 <div id="splash" role="status">
   <div class="logo" aria-hidden="true">🌾</div>
@@ -123,7 +127,9 @@ textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);borde
 <div class="grid" id="stat"></div><div id="lanjut"></div></section>
 
 <section id="f"><h2 id="judul">Tambah transaksi</h2><form class="box" id="form" novalidate>
-<label>Jenis<select id="jenis" style="display:block;width:100%"><option value="keluar">Dana keluar (beli barang)</option><option value="masuk">Dana masuk (jual barang)</option></select></label>
+<p style="margin:10px 0 4px;font-weight:600">Jenis transaksi</p>
+<div class="jenis"><button type="button" data-j="keluar">⬆️ Dana keluar<small>Beli barang</small></button><button type="button" data-j="masuk">⬇️ Dana masuk<small>Jual barang</small></button></div>
+<select id="jenis" hidden><option value="keluar">keluar</option><option value="masuk">masuk</option></select>
 <label>Tanggal<input type="date" id="tgl"></label>
 <label>Barang, volume, satuan, harga satuan</label><div id="items"></div>
 <p>Total: <b id="total">Rp 0</b></p>
@@ -263,6 +269,7 @@ function bacaItems(){return [...$('items').children].map(d=>{const [n,s]=d.query
 // Saat jual, pilihan barang dan satuan hanya yang ada stoknya
 function stokJual(){const tgl=$('tgl').value;return Object.entries(buku(trx.filter(x=>x.id!==edit&&(!tgl||x.tgl<=tgl))).stok).filter(([,x])=>x.q>1e-9).map(([k,x])=>{const [,n,s]=k.match(/^(.*) \((.*)\)$/);return{n,s,q:+x.q.toFixed(2)}})}
 function totalkan(){
+ document.querySelectorAll('.jenis button').forEach(b=>{const on=b.dataset.j===$('jenis').value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  const jual=$('jenis').value==='masuk',stok=jual?stokJual():[],pakaiStok={};let lebih=false;
  [...$('items').children].forEach(d=>{
   const [brg,sat]=d.querySelectorAll('select'),[q,hg]=d.querySelectorAll('input'),o=d.querySelector('output');
@@ -324,7 +331,7 @@ $('batal').onclick=()=>{const ubah=edit;reset();if(ubah)tab('d')};
 $('th').onchange=()=>{isiCfg();render()};
 $('modal').oninput=()=>$('modal').value=$('modal').value?num('modal').toLocaleString('id-ID'):'';
 $('items').addEventListener('input',totalkan);
-$('items').addEventListener('change',totalkan);$('jenis').onchange=totalkan;$('tgl').onchange=totalkan;
+$('items').addEventListener('change',totalkan);document.querySelectorAll('.jenis button').forEach(b=>b.onclick=()=>{$('jenis').value=b.dataset.j;totalkan()});$('tgl').onchange=totalkan;
 $('form').onsubmit=async e=>{e.preventDefault();
  const items=bacaItems(),t={tgl:$('tgl').value,jenis:$('jenis').value,items};
  if(!(t.tgl>='2027-01-01'&&t.tgl<='2030-12-31')||!items.length||items.some(i=>i.q<=0||i.h<=0))return toast('Isi tanggal (2027–2030), volume, dan harga satuan.');
