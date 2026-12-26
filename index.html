@@ -107,6 +107,9 @@ textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);borde
 .jenis button{min-height:64px;border:2px solid;font-weight:800}.jenis small{display:block;color:inherit;font-weight:600}
 .jenis [data-j=keluar]{color:#99290f;border-color:#c0452b;background:#fde9e4}.jenis [data-j=masuk]{color:#0f5c3a;border-color:#0f6b47;background:#e2f4e8}
 .jenis [data-j=keluar].on{background:#c0452b;color:#fff}.jenis [data-j=masuk].on{background:#0f6b47;color:#fff}
+.umum p{margin:8px 0 0}.umum p+p{border-top:1px dashed var(--gold);padding-top:8px}
+.semua{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.umumItem p{margin:0 0 8px;overflow-wrap:anywhere;color:var(--mut)}.umumItem.on{border:2px solid var(--g)}.umumItem.on p{color:var(--ink)}
 </style></head><body class="keluar">
 <div id="splash" role="status">
   <div class="logo" aria-hidden="true">🌾</div>
@@ -156,7 +159,10 @@ textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--line);borde
 <label>Anggota<input id="pr2" inputmode="decimal"></label>
 <label>Tambah modal<input id="pr3" inputmode="decimal"></label>
 <p id="prTotal"></p>
-</div><div class="panel" data-p="5"><label>Pengumuman pengurus<textarea id="umumIsi" rows="3" maxlength="600"></textarea></label><p><b>Harga jual per sak (Rp)</b><br><small>Kosongkan untuk memakai harga penjualan terakhir.</small></p><label>Urea<input id="hj0" inputmode="numeric"></label><label>Phonska<input id="hj1" inputmode="numeric"></label><label>Phonska+<input id="hj2" inputmode="numeric"></label><label>ZA<input id="hj3" inputmode="numeric"></label><label>SP<input id="hj4" inputmode="numeric"></label><label>TSP<input id="hj5" inputmode="numeric"></label><label>Organik<input id="hj6" inputmode="numeric"></label></div><button class="main" id="set">Simpan pengaturan</button></div>
+</div><div class="panel" data-p="5"><label>Pengumuman baru<textarea id="umumIsi" rows="3" maxlength="600" placeholder="Tulis pengumuman"></textarea></label>
+<button type="button" class="main" id="umumTambah">+ Tambah pengumuman</button>
+<div class="semua"><button type="button" id="umumAktif">Aktifkan semua</button><button type="button" id="umumMati">Nonaktifkan semua</button></div>
+<div id="umumDaftar"></div><p><b>Harga jual per sak (Rp)</b><br><small>Kosongkan untuk memakai harga penjualan terakhir.</small></p><label>Urea<input id="hj0" inputmode="numeric"></label><label>Phonska<input id="hj1" inputmode="numeric"></label><label>Phonska+<input id="hj2" inputmode="numeric"></label><label>ZA<input id="hj3" inputmode="numeric"></label><label>SP<input id="hj4" inputmode="numeric"></label><label>TSP<input id="hj5" inputmode="numeric"></label><label>Organik<input id="hj6" inputmode="numeric"></label></div><button class="main" id="set">Simpan pengaturan</button></div>
 <div class="panel" data-p="4"><div class="box"><b>Ganti password</b><label>Password lama<input id="lama" type="password"></label><label>Password baru (minimal 6 karakter)<input id="baru" type="password" autocomplete="new-password"></label><label>Ulangi password baru<input id="ulang" type="password" autocomplete="new-password"></label><button class="main" id="ganti">Ganti password</button></div>
 <button id="csv">Unduh data (CSV, bisa dibuka di Excel)</button></div>
 </section>
@@ -224,13 +230,18 @@ function hitung(y){
  return{pr:persen(y),awal,list,beli,jual,kotor,bersih,penjual,pengurus,anggota,tambah,sewa,sesuai,nilaiStok,stok:semua.stok,kurang:semua.kurang,
   kasAwal:awal-stokAwal,kas:awal-stokAwal+jual-beli-sewa-sesuai,akhir:awal+(bersih<0?bersih:tambah)-sewa};
 }
+// Pengumuman lama (satu teks) ikut terbawa sebagai pengumuman aktif
+function daftarUmum(){return cfg.pengumuman||(cfg.umum?[{t:cfg.umum,a:true}]:[])}
+function simpanUmum(list){return tulis('atur',{...cfg,umum:'',pengumuman:list})}
 function hargaJual(n,s){
  const m=(cfg.harga||{})[n];if(s==='sak'&&m)return m;
  let akhir=0;[...trx].sort((a,b)=>a.tgl.localeCompare(b.tgl)).forEach(t=>{if(t.jenis==='masuk')t.items.forEach(i=>{if(i.n===n&&i.s===s)akhir=i.h})});
  return akhir;
 }
 function berandaTambahan(y,h,per){
- $('umum').innerHTML=cfg.umum?`<div class="box umum"><b>📢 Pengumuman pengurus</b><br>${esc(cfg.umum).replace(/\n/g,'<br>')}</div>`:'';
+ const semua=daftarUmum(),aktif=semua.filter(u=>u.a);
+ $('umum').innerHTML=aktif.length?'<div class="box umum"><b>📢 Pengumuman pengurus</b>'+aktif.map(u=>'<p>'+esc(u.t).replace(/\n/g,'<br>')+'</p>').join('')+'</div>':'';
+ $('umumDaftar').innerHTML=semua.map((u,i)=>`<div class="box umumItem${u.a?' on':''}"><p>${esc(u.t).replace(/\n/g,'<br>')}</p><button type="button" data-ganti="${i}" aria-pressed="${u.a}">${u.a?'✅ Aktif':'⛔ Nonaktif'}</button> <button type="button" class="del" data-buang="${i}">Hapus</button></div>`).join('')||'<p><small>Belum ada pengumuman.</small></p>';
  const pupuk=Object.entries(h.stok).map(([k,x])=>{const [,n,s]=k.match(/^(.*) \((.*)\)$/),q=+x.q.toFixed(2),hj=hargaJual(n,s);
   return `<div class="box${q<=10?' tipis':''}"><b>${esc(n)}</b><br><span>${q>0?'Tersedia '+q+' '+esc(s):'Habis'}</span><br><small>${hj?rp(hj)+' / '+esc(s):'Harga belum ada'}</small>${q>0&&q<=10?'<br><small class="del">Tinggal sedikit</small>':''}</div>`}).join('');
  $('stok').innerHTML=(h.kurang.length?'<p class="del">Ada penjualan melebihi stok, periksa data pembelian.</p>':'')+(pupuk?'<div class="grid">'+pupuk+'</div>':'<div class="box">Belum ada stok pupuk.</div>');
@@ -262,7 +273,7 @@ function render(){
 }
 const AWALAN={nama:'Usaha Maju',alamat:'Dusun Mangen, Desa Baleharjo, Kec. Sukodono, Kab. Sragen',ketua:'Jumali',sekretaris:'Riyadi',bendahara:'Suwarji'};
 const info=k=>cfg[k]||AWALAN[k];
-function isiCfg(){$('umumIsi').value=cfg.umum||'';BARANG.forEach((n,i)=>$('hj'+i).value=((cfg.harga||{})[n]||'').toLocaleString('id-ID'));persen(+$('th').value).forEach((v,i)=>$('pr'+i).value=String(v).replace('.',','));totalPersen();Object.keys(AWALAN).forEach(k=>$('s_'+k).value=info(k));const s=cfg.th[$('th').value]||{};$('modal').value=cfg.modal.toLocaleString('id-ID');$('angg').value=cfg.angg;$('sesuai').value=s.sesuai||'';$('sewa').value=s.sewa||''}
+function isiCfg(){BARANG.forEach((n,i)=>$('hj'+i).value=((cfg.harga||{})[n]||'').toLocaleString('id-ID'));persen(+$('th').value).forEach((v,i)=>$('pr'+i).value=String(v).replace('.',','));totalPersen();Object.keys(AWALAN).forEach(k=>$('s_'+k).value=info(k));const s=cfg.th[$('th').value]||{};$('modal').value=cfg.modal.toLocaleString('id-ID');$('angg').value=cfg.angg;$('sesuai').value=s.sesuai||'';$('sewa').value=s.sewa||''}
 const SATUAN=['sak','kg','kwintal','ton','liter','botol','bungkus'];
 const opsi=(a,p)=>a.map(b=>`<option${b===p?' selected':''}>${b}</option>`).join('');
 function bacaItems(){return [...$('items').children].map(d=>{const [n,s]=d.querySelectorAll('select'),[q,h]=d.querySelectorAll('input');return{n:n.value,s:s.value,q:angka(q.value),h:angka(h.value)}})}
@@ -359,7 +370,15 @@ $('list').onclick=e=>{const b=e.target,id=b.dataset.e||b.dataset.x,t=trx.find(x=
 $('tabs').onclick=e=>{const n=e.target.dataset.p;if(!n)return;
  document.querySelectorAll('#tabs button,.panel').forEach(x=>x.classList.toggle('on',x.dataset.p===n));
  $('boxSet').style.display=n==='4'?'none':'';scrollTo(0,0)};
-$('set').onclick=async()=>{if(totalPersen()!==100)return toast('Jumlah persentase pembagian laba harus 100%.');const n={...Object.fromEntries(Object.keys(AWALAN).map(k=>[k,$('s_'+k).value.trim()])),umum:$('umumIsi').value.trim(),harga:Object.fromEntries(BARANG.map((n,i)=>[n,num('hj'+i)])),modal:num('modal'),angg:num('angg'),th:{...cfg.th,[$('th').value]:{sesuai:num('sesuai'),sewa:num('sewa'),persen:isiPersen()}}};
+$('umumTambah').onclick=async()=>{const t=$('umumIsi').value.trim(),l=daftarUmum();
+ if(!t)return toast('Tulis pengumumannya dulu.');if(l.length>=20)return toast('Maksimal 20 pengumuman. Hapus yang lama dulu.');
+ if(await simpanUmum([{t,a:true},...l])){$('umumIsi').value='';toast('Pengumuman ditambahkan')}};
+$('umumAktif').onclick=()=>simpanUmum(daftarUmum().map(u=>({...u,a:true})));
+$('umumMati').onclick=()=>simpanUmum(daftarUmum().map(u=>({...u,a:false})));
+$('umumDaftar').onclick=e=>{const {ganti,buang}=e.target.dataset;
+ if(ganti!==undefined)simpanUmum(daftarUmum().map((u,i)=>i===+ganti?{...u,a:!u.a}:u));
+ if(buang!==undefined)konfirmasi('Hapus pengumuman ini?','Ya, hapus',()=>simpanUmum(daftarUmum().filter((u,i)=>i!==+buang)))};
+$('set').onclick=async()=>{if(totalPersen()!==100)return toast('Jumlah persentase pembagian laba harus 100%.');const n={...Object.fromEntries(Object.keys(AWALAN).map(k=>[k,$('s_'+k).value.trim()])),umum:'',pengumuman:daftarUmum(),harga:Object.fromEntries(BARANG.map((n,i)=>[n,num('hj'+i)])),modal:num('modal'),angg:num('angg'),th:{...cfg.th,[$('th').value]:{sesuai:num('sesuai'),sewa:num('sewa'),persen:isiPersen()}}};
  if(await tulis('atur',n)){toast('Pengaturan disimpan')}};
 $('csv').onclick=async()=>{const y=$('th').value,h=hitung(+y);
  let kas=h.kasAwal;const baris=[];
